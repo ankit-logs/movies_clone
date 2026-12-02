@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CineVerse – Stream Movies & Entertainment</title>
+<style>
+:root{--bg:#07060d;--fg:#f4f2ff;--mut:#a9a4c4;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--acc:#ff2e63;--acc2:#7c5cff;--nav:rgba(7,6,13,.65);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f1fb;--fg:#16122b;--mut:#5d5883;--card:rgba(20,10,60,.07);--line:rgba(20,10,60,.16);--nav:rgba(243,241,251,.75)}}
+:root[data-theme="dark"]{--bg:#07060d;--fg:#f4f2ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav);z-index:60}
+main,nav,footer{position:relative;z-index:2}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;display:flex;align-items:center;gap:22px;padding:14px 4vw;background:linear-gradient(var(--nav),transparent);backdrop-filter:blur(10px)}
+.logo{font-weight:900;font-size:1.5rem;letter-spacing:-.5px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;font-size:.9rem;transition:.2s}nav a:hover{color:var(--fg)}
+.sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;transition:.3s}
+.search:focus-within{box-shadow:0 0 0 2px var(--acc2),0 0 24px var(--acc2)}
+.search input{background:none;border:0;outline:0;color:var(--fg);width:150px;font-size:.9rem}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:700;color:#fff}
+.hero{position:relative;height:92vh;min-height:520px;perspective:1200px;overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1s,transform 1.2s;transform:scale(1.08) rotateY(4deg);pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide .art{position:absolute;inset:0;border-radius:0;animation:none}
+.slide .art b{display:none}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 8%,transparent 70%),linear-gradient(0deg,var(--bg),transparent 35%)}
+.hc{position:absolute;z-index:3;left:4vw;bottom:20%;max-width:560px;transform:translateZ(60px)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:10px}
+.hc h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1;letter-spacing:-2px;margin-bottom:14px;text-shadow:0 8px 40px rgba(0,0,0,.5)}
+.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:.88rem;margin-bottom:12px}
+.meta .m{color:#46d369;font-weight:700}
+.hc p{color:var(--mut);line-height:1.6;margin-bottom:20px}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:700;padding:12px 26px;border-radius:10px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 30px rgba(255,46,99,.35);transition:.25s}
+.btn:hover{transform:translateY(-3px) scale(1.04)}
+.btn.g{background:var(--card);border:1px solid var(--line);box-shadow:none;color:var(--fg);backdrop-filter:blur(8px);margin-left:10px}
+.dots{position:absolute;z-index:4;right:4vw;bottom:20%;display:flex;flex-direction:column;gap:10px}
+.dots i{width:8px;height:26px;border-radius:9px;background:var(--line);cursor:pointer;transition:.4s}
+.dots i.on{background:var(--acc);height:48px}
+.chips{position:relative;z-index:5;display:flex;gap:10px;flex-wrap:wrap;padding:0 4vw;margin:-40px 0 10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 18px;border-radius:99px;cursor:pointer;font:inherit;font-size:.85rem;backdrop-filter:blur(8px);transition:.25s}
+.chip:hover{transform:translateY(-2px)}
+.chip.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+.row h2{padding:0 4vw;margin:26px 0 0;font-size:1.3rem;letter-spacing:-.3px}
+.row h2 span{color:var(--acc)}
+.vp{overflow:hidden;padding:60px 0;margin:-20px 0;perspective:1000px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.vp:hover .track{animation-play-state:paused}
+.track{display:flex;gap:18px;width:max-content;animation:run var(--s,60s) linear infinite;transform-style:preserve-3d}
+.track.rev{animation-direction:reverse}
+@keyframes run{to{transform:translateX(-50%)}}
+.card{position:relative;width:190px;aspect-ratio:2/3;flex:none;border-radius:14px;cursor:pointer;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;transform:rotateY(-8deg);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.card:hover{z-index:20;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.35) translateZ(40px);box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 40px hsla(var(--h),90%,60%,.5)}
+.card .art{border-radius:14px}
+.top .card::before{content:attr(data-n);position:absolute;left:-26px;bottom:-14px;font-size:6rem;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:2px var(--mut);z-index:3;pointer-events:none}
+.top .track{padding-left:40px}
+.info{position:absolute;left:0;right:0;bottom:0;padding:38px 10px 10px;border-radius:0 0 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92));opacity:0;transition:.3s;font-size:.7rem;color:#ddd;z-index:5}
+.info strong{display:block;font-size:.85rem;color:#fff;margin-bottom:3px}
+.info .ic{display:flex;gap:6px;margin-bottom:6px}
+.ic button{width:26px;height:26px;border-radius:50%;border:1px solid #fff8;background:#0008;color:#fff;cursor:pointer;font-size:.7rem}
+.ic button:first-child{background:#fff;color:#000}
+.card:hover .info{opacity:1}
+.pv{position:absolute;top:8px;left:8px;z-index:6;font-size:.6rem;font-weight:700;background:var(--acc);color:#fff;padding:2px 7px;border-radius:5px;opacity:0;display:flex;gap:4px;align-items:center}
+.card.play .pv{opacity:1}
+.pv s{width:6px;height:6px;border-radius:50%;background:#fff;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--acc);z-index:7;border-radius:0 0 0 14px}
+.card.play .bar{animation:fill 6s linear forwards}
+@keyframes fill{to{width:100%}}
+.art{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 70% 38%),hsl(var(--h2) 80% 10%))}
+.art .sun{position:absolute;width:55%;aspect-ratio:1;border-radius:50%;right:8%;top:14%;background:radial-gradient(circle,hsl(calc(var(--h) + 40) 100% 75%),hsl(var(--h2) 90% 55%) 60%,transparent 70%);filter:blur(1px);opacity:.9}
+.art .m{position:absolute;left:-10%;right:-10%;bottom:0;background:hsl(var(--h2) 60% 8%)}
+.art .m1{height:38%;clip-path:polygon(0 100%,0 50%,20% 15%,38% 55%,58% 5%,80% 50%,100% 25%,100% 100%)}
+.art .m2{height:24%;background:hsl(var(--h) 50% 4%);clip-path:polygon(0 100%,0 60%,30% 20%,55% 60%,80% 10%,100% 50%,100% 100%)}
+.art b{position:absolute;left:10px;right:10px;top:55%;font-size:1.05rem;line-height:1.05;letter-spacing:-.5px;text-shadow:0 3px 12px #000a;z-index:2;color:#fff}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.25) 50%,transparent 60%);transform:translateX(-120%)}
+.play .art .sun,.art.live .sun{animation:sun 3s ease-in-out infinite alternate}
+.play .art .m1,.art.live .m1{animation:pan 4s ease-in-out infinite alternate}
+.play .art .m2,.art.live .m2{animation:pan 2.5s ease-in-out infinite alternate-reverse}
+.play .art::after,.art.live::after{animation:shine 2.2s infinite}
+.play .art{animation:zoom 6s ease-in-out forwards}
+@keyframes sun{to{transform:translate(-90%,40%) scale(1.5)}}
+@keyframes pan{to{transform:translateX(8%) scale(1.15)}}
+@keyframes shine{to{transform:translateX(120%)}}
+@keyframes zoom{to{transform:scale(1.15)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px;padding:30px 4vw}
+.grid .card{width:100%;transform:none}
+.grid .card:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.1)}
+.empty{padding:60px 4vw;color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);display:none;place-items:center;padding:20px}
+.modal.on{display:grid}
+.mb{width:min(920px,100%);max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:perspective(1000px) rotateX(25deg) scale(.8);opacity:0}}
+.screen{position:relative;aspect-ratio:16/8;background:#000}
+.screen .art b{font-size:clamp(1.6rem,5vw,3.4rem);top:38%;left:6%;letter-spacing:-2px}
+.screen .art .sun{width:30%}
+.ctl{position:absolute;left:0;right:0;bottom:0;padding:30px 18px 14px;background:linear-gradient(transparent,#000d);display:flex;align-items:center;gap:14px;z-index:9;color:#fff}
+.ctl button{background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
+.pb{flex:1;height:5px;border-radius:9px;background:#fff3;cursor:pointer;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--acc)}
+.x{position:absolute;top:12px;right:12px;z-index:10;width:36px;height:36px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;font-size:1rem}
+.md{padding:22px 26px 28px;display:grid;grid-template-columns:1fr 200px;gap:24px}
+.md p{color:var(--mut);line-height:1.7;margin:10px 0 16px}
+.md dl{font-size:.85rem;color:var(--mut);line-height:1.9}.md dd{color:var(--fg);margin:0 0 8px}
+footer{padding:50px 4vw 40px;color:var(--mut);font-size:.82rem;text-align:center}
+@media(max-width:700px){nav a{display:none}.search input{width:90px}.md{grid-template-columns:1fr}.hc{bottom:24%}.dots{display:none}.card{width:150px}}
+@media(prefers-reduced-motion:reduce){.track{animation-duration:240s}}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide .art img{animation:kb 18s ease-in-out infinite alternate}@keyframes kb{to{transform:scale(1.12) translateX(-2%)}}
+#wall{position:fixed;inset:-30% -10%;z-index:0;display:none;gap:16px;transform:perspective(1200px) rotateX(22deg) rotateZ(-14deg) scale(1.25);opacity:.3;pointer-events:none}
+#wall .col{flex:1;display:flex;flex-direction:column;gap:16px;animation:up 100s linear infinite}#wall .col.d{animation-direction:reverse}
+@keyframes up{to{transform:translateY(-50%)}}
+#wall img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px}
+#kb{position:fixed;z-index:90;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--nav);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:.82rem;max-width:94vw}
+#kb input{background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 10px;width:260px;max-width:100%}
+#kb a{color:var(--acc)}#kb .btn{padding:8px 16px}
+.yc{position:absolute;top:0;left:-83%;width:267%;height:100%;border:0;pointer-events:none;z-index:2;animation:fi .6s}
+.yh{position:absolute;top:50%;left:50%;width:max(100%,164vh);height:max(100%,57vw);transform:translate(-50%,-50%);border:0;pointer-events:none;animation:fi 1s}
+.yt{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:8}
+.yl{position:absolute;left:12px;top:12px;z-index:11;background:#000a;color:#fff;padding:6px 12px;border-radius:8px;font-size:.8rem;text-decoration:none}
+@keyframes fi{from{opacity:0}}
+.ib{background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:99px;padding:7px 12px;cursor:pointer;font:inherit;font-size:.82rem;white-space:nowrap;transition:.2s}.ib:hover{background:var(--acc);color:#fff}
+#acc{width:30px;height:30px;border:0;background:none;cursor:pointer;padding:0}
+#amb{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 50% 65%,hsla(var(--ah,0),90%,55%,.32),transparent 65%)}#amb.on{opacity:1}
+.mg{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.mg .chip{font-size:1rem;padding:12px 20px}
+.bt{flex:1;max-width:240px;cursor:pointer;transition:.3s;text-align:center}.bt:hover{transform:scale(1.06) rotate(-1deg)}.bt b,.bt small{display:block;margin-top:8px}
+@media(max-width:700px){.ib .t{display:none}nav{gap:8px}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="wall"></div><div id="amb"></div>
+<nav>
+  <div class="logo">CINEVERSE</div>
+  <a href="#home">Home</a><a href="#rows">Movies</a><a href="#rows" data-g="Series">Series</a><a href="#rows" id="lst">My List <span id="cnt"></span></a>
+  <div class="sp"></div>
+  <button class="ib" id="mood">🎭 <span class="t">Mood</span></button><button class="ib" id="surp">🎲 <span class="t">Surprise</span></button><button class="ib" id="btl">⚔️ <span class="t">Battle</span></button>
+  <label class="search">🔍<input id="q" placeholder="Search titles, genres…" aria-label="Search"></label>
+  <button class="ib" id="mic" title="Voice search">🎤</button><input type="color" id="acc" value="#ff2e63" title="Accent color"><div class="av">A</div>
+</nav>
+<main id="home">
+  <section class="hero" id="hero"></section>
+  <div class="chips" id="chips"></div>
+  <div id="rows"></div>
+</main>
+<footer>© 2026 CineVerse · Movie data and images by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+
+<div class="modal" id="modal"><div class="mb" id="mb"></div></div>
+
+<script src="config.js" onerror="void 0"></script>
+<script>
+const G=["Action","Sci‑Fi","Thriller","Drama","Comedy","Fantasy","Horror","Romance"];
+let D=[
+["Neon Horizon",200,"Sci‑Fi",2026,"PG‑13","2h 11m",97,"A courier races across a drowned megacity to deliver a memory that could rewrite history."],
+["Crimson Protocol",350,"Action",2025,"R","1h 58m",94,"A burned‑out operative has 24 hours to stop a syndicate that owns every camera in the city."],
+["The Last Lantern",40,"Fantasy",2026,"PG","2h 05m",92,"When the final lantern flickers, a young cartographer must cross the Shadow Sea."],
+["Midnight Static",270,"Horror",2025,"R","1h 42m",88,"A late‑night radio host hears her own voice broadcasting from tomorrow."],
+["Paper Moons",320,"Romance",2024,"PG‑13","1h 53m",91,"Two strangers swap letters through a mailbox that only works at dusk."],
+["Orbital Drift",220,"Sci‑Fi",2026,"PG‑13","2h 20m",95,"A crew stranded near Saturn finds a signal that is answering them back."],
+["Iron Meridian",15,"Action",2025,"PG‑13","2h 02m",90,"A rail‑line heist across three countries goes wrong at 300 km/h."],
+["Velvet Alibi",300,"Thriller",2026,"R","1h 49m",93,"A jazz singer becomes the only witness to a crime that never officially happened."],
+["Glass Garden",150,"Drama",2024,"PG","2h 08m",89,"Three generations meet under one roof for a final harvest and a long‑buried secret."],
+["Laugh Track",55,"Comedy",2026,"PG‑13","1h 35m",86,"A washed‑up sitcom star discovers his canned laughter has a mind of its own."],
+["Echoes of Ember",10,"Fantasy",2025,"PG‑13","2h 15m",92,"Dragons are extinct—until a blacksmith’s apprentice hears one breathing in the forge."],
+["Zero Gravity Love",340,"Romance",2026,"PG","1h 57m",87,"Two astronauts fall in love on opposite sides of a space station that never meets."],
+["Dust & Thunder",30,"Action",2024,"R","2h 01m",85,"Outlaws and storm‑chasers collide in a desert where lightning never stops."],
+["The Quiet Signal",180,"Thriller",2025,"PG‑13","1h 51m",90,"A deaf codebreaker intercepts a message everyone else was meant to hear."],
+["Moonlit Mischief",260,"Comedy",2025,"PG","1h 38m",84,"Four roommates accidentally adopt a very opinionated werewolf."],
+["Hollow Pines",120,"Horror",2026,"R","1h 46m",89,"Every winter, one cabin in the woods gets an extra guest."],
+["Starborn",240,"Sci‑Fi",2025,"PG‑13","2h 09m",94,"The first child born on Mars refuses to ever visit Earth—until Earth calls."],
+["Ocean of Ash",5,"Drama",2024,"PG‑13","2h 17m",91,"A fishing village rebuilds after the sea turns grey."],
+["Run Like Lightning",60,"Action",2026,"PG‑13","1h 55m",88,"A teenage sprinter is hunted by a corporation that owns her stride."],
+["Cipher Hearts",330,"Romance",2025,"PG‑13","1h 50m",86,"Two rival hackers fall for each other through a firewall."]
+].map((a,i)=>({id:i,t:a[0],h:a[1],h2:(a[1]+70)%360,g:a[2],y:a[3],r:a[4],d:a[5],m:a[6],s:a[7]}));
+const SER=["Neon Horizon","Starborn","Hollow Pines","The Last Lantern","Glass Garden"];
+const S={q:"",g:"All",list:new Set(),hist:[],mood:null,dirty:0};
+const $=s=>document.querySelector(s);
+const art=(m,x="",w)=>{const u=w?(m.bd||m.p):m.p;return `<div class="art ${x}" style="--h:${m.h};--h2:${m.h2}">${u?`<img src="${u}" alt="${m.t}" loading="lazy">`:`<i class="sun"></i><i class="m m1"></i><i class="m m2"></i><b>${m.t}</b>`}</div>`};
+const card=(m,n)=>`<div class="card" data-id="${m.id}" ${n?`data-n="${n}"`:""} style="--h:${m.h}">${art(m)}<span class="pv"><s></s>PREVIEW</span><div class="info"><strong>${m.t}</strong><div class="ic"><button data-a="play" aria-label="Play">▶</button><button data-a="list" aria-label="Add to list">${S.list.has(m.id)?"✓":"+"}</button></div><span style="color:#46d369">${m.m}% Match</span> · ${m.y} · ${m.g}</div><i class="bar"></i></div>`;
+const pad=a=>{let b=a;while(a.length&&b.length<8)b=[...b,...a];return b};const marquee=(title,arr,o={})=>{const c=pad(arr).map((m,i)=>card(m,o.n?i+1:0)).join("");return `<section class="row ${o.n?"top":""}"><h2>${title}</h2><div class="vp"><div class="track ${o.rev?"rev":""}" style="--s:${arr.length*(o.sp||7)}s">${c}${c}</div></div></section>`};
+function render(){
+  const R=$("#rows"),q=S.q.toLowerCase();
+  let f=D.filter(m=>(S.g==="All"||m.g===S.g||(S.g==="Series"&&(m.tv||SER.includes(m.t))))&&(!q||(m.t+m.g+m.s).toLowerCase().includes(q)));
+  if(S.mood){const L=D.filter(m=>S.mood[1].test(m.g)).sort((a,b)=>b.m-a.m);R.innerHTML=`<section class="row"><h2>${S.mood[0]} picks for you</h2><div class="grid">${L.map(m=>card(m)).join("")}</div></section>`;return}
+  if(S.q||S.g!=="All"){R.innerHTML=f.length?`<section class="row"><h2>${S.q?`Results for “${S.q}”`:S.g}</h2><div class="grid">${f.map(m=>card(m)).join("")}</div></section>`:`<div class="empty">No titles found. Try another search.</div>`;return}
+  const by=g=>D.filter(m=>m.g===g);
+  let h=marquee("🔥 Trending <span>Now</span>",D)+marquee("Top 10 <span>Today</span>",[...D].sort((a,b)=>b.m-a.m).slice(0,10),{n:1,rev:1,sp:9});
+  if(S.hist.length)h+=marquee("🕘 Recently <span>Viewed</span>",S.hist.map(i=>D[i]),{sp:12});
+  const A=aff();if(Object.keys(A).length){const P=D.filter(m=>!S.list.has(m.id)).sort((a,b)=>(A[b.g]||0)*15+b.m-(A[a.g]||0)*15-a.m).slice(0,14);h+=marquee("✨ Picked <span>for you</span>",P,{rev:1,sp:8})}
+  if(S.list.size)h+=marquee("My <span>List</span>",D.filter(m=>S.list.has(m.id)),{sp:12});
+  h+=marquee("Sci‑Fi & <span>Fantasy</span>",[...by("Sci‑Fi"),...by("Fantasy")],{rev:1,sp:9})+marquee("Edge‑of‑your‑seat <span>Thrillers & Action</span>",[...by("Thriller"),...by("Action")],{sp:8})+marquee("Heart, Laughs & <span>Drama</span>",[...by("Romance"),...by("Comedy"),...by("Drama")],{rev:1,sp:8});
+  R.innerHTML=h;
+}
+/* hero */
+let HS=[0,1,2,5,10];let hi=0;
+function hero(){
+  $("#hero").innerHTML=HS.map((id,i)=>{const m=D[id];return `<div class="slide ${i?"":"on"}">${art(m,"live",1)}<div class="hc"><span class="tag">#${i+1} in Movies today</span><h1>${m.t}</h1><div class="meta"><span class="m">${m.m}% Match</span><span>${m.y}</span><span>${m.r}</span><span>${m.d}</span><span>${m.g}</span></div><p>${m.s}</p><button class="btn" data-open="${m.id}">▶ Play</button><button class="btn g" data-open="${m.id}">ⓘ More Info</button></div></div>`}).join("")+`<div class="dots">${HS.map((_,i)=>`<i class="${i?"":"on"}" data-i="${i}"></i>`).join("")}</div>`;
+}
+function go(i){hi=i;ht();document.querySelectorAll(".slide").forEach((s,j)=>s.classList.toggle("on",j===i));document.querySelectorAll(".dots i").forEach((s,j)=>s.classList.toggle("on",j===i))}
+setInterval(()=>go((hi+1)%HS.length),16000);
+$("#hero").addEventListener("mousemove",e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;document.querySelectorAll(".slide.on").forEach(s=>s.style.transform=`rotateY(${x*5}deg) rotateX(${-y*4}deg) scale(1.03)`)});
+$("#hero").addEventListener("mouseleave",()=>document.querySelectorAll(".slide.on").forEach(s=>s.style.transform=""));
+/* chips */
+$("#chips").innerHTML=["All","Series",...G].map(g=>`<button class="chip ${g==="All"?"on":""}" data-g="${g}">${g}</button>`).join("");
+/* card interactions */
+let pt;
+document.addEventListener("mouseover",e=>{const c=e.target.closest(".card");if(!c||c.classList.contains("play"))return;clearTimeout(pt);$("#amb").classList.add("on");document.documentElement.style.setProperty("--ah",D[+c.dataset.id].h);pt=setTimeout(()=>{c.classList.add("play");cp(c)},350)});
+document.addEventListener("mouseout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget)){clearTimeout(pt);$("#amb").classList.remove("on");c.classList.remove("play");c.querySelector("iframe")?.remove();c.style.removeProperty("--rx");c.style.removeProperty("--ry")}});
+document.addEventListener("mousemove",e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*18+"deg");c.style.setProperty("--rx",-((e.clientY-r.top)/r.height-.5)*18+"deg")});
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const md=t.closest("[data-mood]");if(md){S.mood=[md.dataset.mood,MOODS[md.dataset.mood]];close();render();scrollTo({top:innerHeight*.85,behavior:"smooth"});return}
+  const bw=t.closest("[data-w]");if(bw){S.list.add(+bw.dataset.w);$("#cnt").textContent=`(${S.list.size})`;save();S.dirty=1;battle();return}
+  if(t.id==="again"){surprise();return}
+  const b=t.closest("[data-a]");
+  if(b){e.stopPropagation();const id=+b.closest(".card").dataset.id;if(b.dataset.a==="list"){toggle(id)}else open(id,true);return}
+  const c=t.closest(".card");if(c){open(+c.dataset.id);return}
+  const o=t.closest("[data-open]");if(o){open(+o.dataset.open,o.classList.contains("g")?false:true);return}
+  const ch=t.closest(".chip,[data-g]");if(ch){S.mood=null;S.g=ch.dataset.g;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.g===S.g));render();return}
+  const d=t.closest(".dots i");if(d)go(+d.dataset.i);
+  if(t===$("#modal")||t.closest(".x"))close();
+});
+$("#q").addEventListener("input",e=>{S.q=e.target.value.trim();S.mood=null;render()});
+function toggle(id){S.list.has(id)?S.list.delete(id):S.list.add(id);save();$("#cnt").textContent=S.list.size?`(${S.list.size})`:"";render()}
+/* modal / player */
+let tm,pos=0,playing=false;
+function open(id,auto){
+  const m=D[id];pos=0;S.hist=[id,...S.hist.filter(x=>x!==id)].slice(0,12);S.dirty=1;save();
+  $("#mb").innerHTML=`<div class="screen">${art(m,"",1)}<button class="x" aria-label="Close">✕</button><div class="ctl"><button id="pp">▶</button><div class="pb" id="pb"><i id="pi"></i></div><span id="tt" style="font-size:.8rem">0:00</span><button title="Volume">🔊</button><button title="Fullscreen" id="fs">⛶</button></div></div>
+  <div class="md"><div><span class="tag">${m.g}</span><h1 style="font-size:2rem;letter-spacing:-1px">${m.t}</h1><div class="meta" style="margin-top:8px"><span class="m">${m.m}% Match</span><span>${m.y}</span><span>${m.r}</span><span>${m.d}</span></div><p>${m.s}</p><button class="btn" id="pp2">▶ Play</button><button class="btn g" id="ad">${S.list.has(id)?"✓ In My List":"+ My List"}</button></div><dl><dt>Genre</dt><dd>${m.g}</dd><dt>Quality</dt><dd>4K Ultra HD · Dolby Atmos</dd><dt>Audio</dt><dd>English, Hindi, Spanish</dd><dt>Subtitles</dt><dd>12 languages</dd></dl></div>`;
+  $("#modal").classList.add("on");document.body.style.overflow="hidden";
+  const sc=$(".screen .art");
+  const set=p=>{playing=p;sc.classList.toggle("live",p);$("#pp").textContent=p?"⏸":"▶";$("#pp2").textContent=p?"⏸ Pause":"▶ Play"};
+  const tog=async()=>{if(m.tid&&!$(".screen .yt")){const k=await trailer(m),s=$(".screen");if(k&&s){s.insertAdjacentHTML("beforeend",yt(k,"yt",1)+`<a class="yl" href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">Open on YouTube ↗</a>`);$(".ctl").style.display="none";$("#pp2").textContent="▶ Trailer playing";return}}set(!playing)};
+  $("#pp").onclick=tog;$("#pp2").onclick=tog;
+  $("#ad").onclick=()=>{toggle(id);$("#ad").textContent=S.list.has(id)?"✓ In My List":"+ My List"};
+  $("#fs").onclick=()=>$(".screen").requestFullscreen?.();
+  $("#pb").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();pos=(e.clientX-r.left)/r.width*100};
+  clearInterval(tm);tm=setInterval(()=>{if(!playing)return;pos=Math.min(100,pos+.15);$("#pi").style.width=pos+"%";const s=Math.floor(pos*60);$("#tt").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;if(pos>=100)set(false)},100);
+  if(auto)tog();
+}
+function close(){$("#modal").classList.remove("on");if(S.dirty){S.dirty=0;render()}document.body.style.overflow="";clearInterval(tm);$("#mb").innerHTML=""}
+addEventListener("keydown",e=>{if(e.key==="Escape")close();if(e.key==="/"&&document.activeElement!==$("#q")){e.preventDefault();$("#q").focus()}});
+/* 3D star tunnel background */
+const cv=$("#bg"),cx=cv.getContext("2d");let W,H,st=[],mx=0,my=0;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+addEventListener("resize",size);size();
+for(let i=0;i<260;i++)st.push({x:(Math.random()-.5)*2400,y:(Math.random()-.5)*2400,z:Math.random()*1200,h:Math.random()<.5?340:255});
+addEventListener("mousemove",e=>{mx=(e.clientX/W-.5)*160;my=(e.clientY/H-.5)*160});
+let sy=0;addEventListener("scroll",()=>sy=scrollY,{passive:true});
+(function loop(){
+  cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--bg")||"#07060d";cx.globalAlpha=.28;cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+  const g=cx.createRadialGradient(W*.7,H*.2,0,W*.7,H*.2,W*.6);g.addColorStop(0,"rgba(124,92,255,.16)");g.addColorStop(1,"transparent");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(const s of st){const pz=s.z;s.z-=2.2+sy*.002;if(s.z<=1){s.z=1200;s.x=(Math.random()-.5)*2400;s.y=(Math.random()-.5)*2400}
+    const k=500/s.z,x=W/2+(s.x-mx*2)*k,y=H/2+(s.y-my*2)*k,k2=500/(s.z+26),x2=W/2+(s.x-mx*2)*k2,y2=H/2+(s.y-my*2)*k2;
+    cx.strokeStyle=`hsla(${s.h},100%,70%,${Math.min(1,(1200-s.z)/900)})`;cx.lineWidth=Math.max(.4,k*1.2);cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x,y);cx.stroke()}
+  requestAnimationFrame(loop)})();
+hero();render();
+let KEY="";const VC={};
+const yt=(k,c,full)=>`<iframe class="${c}" src="https://www.youtube-nocookie.com/embed/${k}?autoplay=1${full?"&controls=1":"&mute=1&controls=0&loop=1&playlist="+k}&modestbranding=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen" ${full?"allowfullscreen":'tabindex="-1"'} referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+async function trailer(m){if(!m.tid||!KEY)return null;if(m.id in VC)return VC[m.id];
+  try{const r=await fetch(`https://api.themoviedb.org/3/${m.tv?"tv":"movie"}/${m.tid}/videos?api_key=${KEY}`).then(x=>x.json());const v=(r.results||[]).filter(x=>x.site==="YouTube");const p=v.find(x=>x.type==="Trailer")||v.find(x=>x.type==="Teaser")||v[0];return VC[m.id]=p?p.key:null}catch(e){return null}}
+async function cp(c){const k=await trailer(D[+c.dataset.id]);if(k&&c.classList.contains("play")&&!c.querySelector("iframe"))c.querySelector(".art").insertAdjacentHTML("beforeend",yt(k,"yc"))}
+async function ht(){document.querySelectorAll(".slide iframe").forEach(f=>f.remove());const i=hi,m=D[HS[i]];await new Promise(r=>setTimeout(r,2500));if(i!==hi)return;const k=await trailer(m),s=document.querySelectorAll(".slide")[i];if(k&&i===hi&&s&&!s.querySelector("iframe"))s.querySelector(".art").insertAdjacentHTML("beforeend",yt(k,"yh"))}
+const IMG="https://image.tmdb.org/t/p/",GN={"Science Fiction":"Sci‑Fi"};
+async function live(key){
+  KEY=key;const get=p=>fetch(`https://api.themoviedb.org/3/${p}${p.includes("?")?"&":"?"}api_key=${key}`).then(r=>r.ok?r.json():{results:[],genres:[]}).catch(()=>({results:[],genres:[]}));
+  const [gm,gt,...L]=await Promise.all([get("genre/movie/list"),get("genre/tv/list"),get("trending/movie/week"),get("movie/top_rated"),get("movie/popular"),get("movie/now_playing"),get("movie/popular?page=2"),get("trending/tv/week"),get("tv/popular")]);
+  const gn={};[...gm.genres,...gt.genres].forEach(g=>gn[g.id]=GN[g.name]||g.name);
+  const seen=new Set(),out=[];
+  L.forEach((l,i)=>l.results.forEach(r=>{const k=(i>4?"t":"m")+r.id;if(seen.has(k)||!r.poster_path)return;seen.add(k);
+    const h=(r.id*47)%360,d=r.release_date||r.first_air_date||"";
+    out.push({id:out.length,tid:r.id,tv:i>4,t:r.title||r.name,h,h2:(h+70)%360,g:gn[r.genre_ids[0]]||"Drama",y:d.slice(0,4),r:r.adult?"R":"PG‑13",d:i>4?"Series":"Movie",m:Math.round(r.vote_average*10),s:r.overview||"No description available.",p:IMG+"w342"+r.poster_path,bd:r.backdrop_path?IMG+"w1280"+r.backdrop_path:null})}));
+  if(out.length<10)throw 0;
+  D=out;restore();HS=D.filter(m=>m.bd&&!m.tv).slice(0,5).map(m=>m.id);hi=0;
+  hero();render();ht();
+  const w=$("#wall");w.innerHTML=Array.from({length:7},(_,c)=>{const a=D.filter((_,i)=>i%7===c).map(m=>`<img src="${m.p}" alt="">`).join("");return `<div class="col ${c%2?"d":""}">${a}${a}</div>`}).join("");
+  w.style.display="flex";$("#bg").style.display="none";
+}
+async function connect(k){if(!k)return;try{await live(k);try{localStorage.setItem("tmdb",k)}catch(e){}}catch(e){console.warn("TMDB not reachable, showing demo posters")}}
+connect(window.TMDB_KEY||new URLSearchParams(location.search).get("key")||(()=>{try{return localStorage.getItem("tmdb")}catch(e){}})()||"");
+
+/* ---- extra features ---- */
+const MOODS={"😌 Chill":/Comedy|Romance|Family|Animation/,"🔥 Hyped":/Action|Adventure|Sci|War/,"🧠 Mind‑bending":/Sci|Thriller|Mystery|Crime/,"😱 Scared":/Horror|Thriller|Mystery/,"💕 Romantic":/Romance|Drama|Music/,"🧙 Escape":/Fantasy|Sci|Adventure|Animation/};
+function aff(){const a={};[...S.list,...S.hist].forEach(i=>{const g=D[i]&&D[i].g;if(g)a[g]=(a[g]||0)+1});return a}
+function save(){try{localStorage.setItem("cv",JSON.stringify({l:[...S.list].map(i=>D[i].t),h:S.hist.map(i=>D[i].t),a:$("#acc").value}))}catch(e){}}
+function restore(){try{const o=JSON.parse(localStorage.getItem("cv")||"{}"),id=t=>D.findIndex(m=>m.t===t);S.list=new Set((o.l||[]).map(id).filter(i=>i>=0));S.hist=(o.h||[]).map(id).filter(i=>i>=0);if(o.a){document.documentElement.style.setProperty("--acc",o.a);$("#acc").value=o.a}$("#cnt").textContent=S.list.size?`(${S.list.size})`:""}catch(e){}}
+function panel(h){$("#mb").innerHTML=`<div style="padding:28px;position:relative"><button class="x" aria-label="Close">✕</button>${h}</div>`;$("#modal").classList.add("on");document.body.style.overflow="hidden"}
+$("#mood").onclick=()=>panel(`<h2>🎭 How are you feeling?</h2><p style="color:var(--mut);margin-top:6px">Pick a mood and CineVerse finds the right movies.</p><div class="mg">${Object.keys(MOODS).map(k=>`<button class="chip" data-mood="${k}">${k}</button>`).join("")}</div>`);
+function surprise(){panel(`<h2>🎲 Tonight’s pick</h2><div id="sl" style="margin:20px auto;width:190px"></div><div id="sr" style="text-align:center;min-height:100px"></div>`);let n=0,d=60,l;const st=()=>{if(!$("#sl"))return;l=D[Math.random()*D.length|0];$("#sl").innerHTML=`<div style="width:190px;aspect-ratio:2/3;border-radius:14px;overflow:hidden;--h:${l.h}">${art(l)}</div>`;if(++n<22){d*=1.12;setTimeout(st,d)}else $("#sr").innerHTML=`<h3>${l.t}</h3><p style="color:var(--mut);margin:6px 0 12px">${l.m}% match · ${l.g} · ${l.y}</p><button class="btn" data-open="${l.id}">▶ Watch trailer</button><button class="btn g" id="again">Spin again</button>`};st()}
+$("#surp").onclick=surprise;
+function battle(){const a=D[Math.random()*D.length|0];let b;do{b=D[Math.random()*D.length|0]}while(b===a&&D.length>1);panel(`<h2>⚔️ Movie Battle</h2><p style="color:var(--mut);margin:6px 0 16px">Pick what you’d watch tonight. Winners join My List and train “Picked for you”.</p><div style="display:flex;gap:20px;justify-content:center">${[a,b].map(m=>`<div class="bt" data-w="${m.id}"><div style="aspect-ratio:2/3;border-radius:14px;overflow:hidden">${art(m)}</div><b>${m.t}</b><small>${m.m}% · ${m.g}</small></div>`).join("")}</div>`)}
+$("#btl").onclick=battle;
+$("#mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert("Voice search works in Chrome or Edge.");const r=new SR();$("#mic").textContent="🔴";r.onresult=e=>{const t=e.results[0][0].transcript.replace(/\.$/,"");$("#q").value=t;S.q=t;S.mood=null;render()};r.onend=()=>$("#mic").textContent="🎤";r.start()};
+$("#acc").oninput=e=>{document.documentElement.style.setProperty("--acc",e.target.value);save()};
+restore();render();
+</script>
+</body>
+</html>

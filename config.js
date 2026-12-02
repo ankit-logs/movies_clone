@@ -1,0 +1,1 @@
+window.TMDB_KEY="a678cb05cc5c9999a2876ec315498544";
